@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indie Weekend Blueprint — 一人公司48小时从0到收入</title>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --card: #13131a;
+      --border: #1e1e2e;
+      --accent: #7c3aed;
+      --accent2: #06b6d4;
+      --accent3: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --glow: rgba(124,58,237,0.15);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 64px 24px 48px;
+      background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(124,58,237,0.2), transparent);
+    }
+    .hero .badge {
+      display: inline-block;
+      background: rgba(124,58,237,0.15);
+      border: 1px solid rgba(124,58,237,0.4);
+      color: #a78bfa;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 52px);
+      font-weight: 800;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #fff 30%, #a78bfa 70%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+    }
+    .hero p {
+      font-size: 17px;
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 32px;
+      line-height: 1.7;
+    }
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .stat {
+      text-align: center;
+    }
+    .stat .num {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--accent2);
+    }
+    .stat .label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    /* Timeline */
+    .section { max-width: 900px; margin: 0 auto; padding: 48px 24px; }
+    .section-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 32px;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 10px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--accent), var(--accent2), var(--green));
+      border-radius: 2px;
+    }
+    .tl-item {
+      position: relative;
+      margin-bottom: 32px;
+    }
+    .tl-item::before {
+      content: '';
+      position: absolute;
+      left: -26px;
+      top: 6px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 8px var(--accent);
+    }
+    .tl-time {
+      font-size: 11px;
+      color: var(--accent2);
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .tl-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      transition: border-color .2s;
+    }
+    .tl-card:hover { border-color: rgba(124,58,237,0.4); }
+    .tl-card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tl-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .tl-tools {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .tool-tag {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+    .tag-purple { background: rgba(124,58,237,.15); color: #a78bfa; border: 1px solid rgba(124,58,237,.3); }
+    .tag-cyan   { background: rgba(6,182,212,.12);  color: #67e8f9; border: 1px solid rgba(6,182,212,.3); }
+    .tag-amber  { background: rgba(245,158,11,.12); color: #fcd34d; border: 1px solid rgba(245,158,11,.3); }
+    .tag-green  { background: rgba(16,185,129,.12); color: #6ee7b7; border: 1px solid rgba(16,185,129,.3); }
+
+    /* Stack Cards */
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 0;
+    }
+    .stack-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 18px;
+      transition: all .2s;
+      cursor: default;
+    }
+    .stack-card:hover {
+      border-color: rgba(124,58,237,0.4);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px var(--glow);
+    }
+    .stack-icon { font-size: 28px; margin-bottom: 10px; }
+    .stack-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .stack-card p { font-size: 11px; color: var(--muted); line-height: 1.5; }
+    .stack-price {
+      margin-top: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    /* Revenue tracker */
+    .revenue-board {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin-top: 0;
+    }
+    .rev-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .rev-item { text-align: center; }
+    .rev-item .big {
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--green), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .rev-item .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .progress-bar-wrap { margin-bottom: 12px; }
+    .pb-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .pb-track {
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .pb-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 1s ease;
+    }
+
+    /* Checklist */
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 0;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .check-item.done { opacity: .6; }
+    .check-item.done .cb { background: var(--green); border-color: var(--green); }
+    .check-item.done .cb::after {
+      content: '✓';
+      font-size: 11px;
+      color: #fff;
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+    }
+    .cb {
+      flex-shrink: 0;
+      width: 20px; height: 20px;
+      border: 2px solid var(--border);
+      border-radius: 5px;
+      position: relative;
+      margin-top: 1px;
+    }
+    .check-body strong { display: block; font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+    .check-body span { font-size: 12px; color: var(--muted); }
+
+    /* Copy button */
+    .copy-btn {
+      background: rgba(124,58,237,.15);
+      border: 1px solid rgba(124,58,237,.4);
+      color: #a78bfa;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .copy-btn:hover { background: rgba(124,58,237,.3); }
+
+    .prompt-box {
+      background: #0d0d14;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      font-size: 12px;
+      color: #94a3b8;
+      line-height: 1.7;
+      font-family: 'Fira Code', monospace;
+      white-space: pre-wrap;
+      margin-top: 12px;
+      position: relative;
+    }
+    .prompt-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .prompt-header span {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Case study */
+    .case-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .case-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      transition: all .2s;
+    }
+    .case-card:hover { border-color: rgba(6,182,212,.4); transform: translateY(-2px); }
+    .case-card .case-earn {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--green);
+      margin-bottom: 8px;
+    }
+    .case-card .case-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .case-card .case-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+    .case-card .case-time {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--accent2);
+      font-weight: 600;
+      background: rgba(6,182,212,.1);
+      border: 1px solid rgba(6,182,212,.25);
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 32px 24px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    footer a { color: #a78bfa; text-decoration: none; }
+
+    @media (max-width: 600px) {
+      .stats-row { gap: 24px; }
+      .stat .num { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="badge">🦐 小蓝虾出品 · 2026</div>
+  <h1>Indie Weekend Blueprint<br/>一人公司48小时从0到收入</h1>
+  <p>验证过的AI工具栈 + 逐小时行动手册 + 真实案例数据<br/>周五晚8点开始，周日晚上收到第一笔钱</p>
+  <div class="stats-row">
+    <div class="stat">
+      <div class="num">48h</div>
+      <div class="label">冲刺时长</div>
+    </div>
+    <div class="stat">
+      <div class="num">$0</div>
+      <div class="label">启动成本</div>
+    </div>
+    <div class="stat">
+      <div class="num">$700+</div>
+      <div class="label">首周 MRR 目标</div>
+    </div>
+    <div class="stat">
+      <div class="num">5步</div>
+      <div class="label">完整闭环</div>
+    </div>
+  </div>
+</div>
+
+<!-- TIMELINE -->
+<div class="section">
+  <div class="section-title"><div class="dot"></div> 48小时逐步行动手册</div>
+  <div class="timeline">
+
+    <div class="tl-item">
+      <div class="tl-time">Day 1 · 周五 20:00–22:00</div>
+      <div class="tl-card">
+        <h3>🎯 找方向：找一个真实痛点</h3>
+        <p>不要脑洞大开，去 Reddit (r/entrepreneur, r/SaaS)、Hacker News "Ask HN"、Twitter/X 搜「I wish there was a tool to...」，找到至少3个有人愿意付钱解决的问题。验证标准：10条帖子有2条以上回复说"我也需要这个"。</p>
+        <div class="tl-tools">
+          <span class="tool-tag tag-cyan">Twitter API</span>
+          <span class="tool-tag tag-purple">Reddit</span>
+          <span class="tool-tag tag-amber">HN</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-time">Day 1 · 周六 09:00–12:00</div>
+      <div class="tl-card">
+        <h3>⚡ 快速验证 Landing Page</h3>
+        <p>用 OpenClaw + Claude 30分钟生成 Landing Page，包含：标题（15字以内说清价值）、1个核心截图/GIF、一个"Early Access $9"按钮（Stripe Payment Link）。发到目标社区，目标：8小时内10个点击。</p>
+        <div class="tl-tools">
+          <span class="tool-tag tag-purple">OpenClaw</span>
+          <span class="tool-tag tag-green">Stripe</span>
+          <span class="tool-tag tag-cyan">GitHub Pages</span>
+          <span class="tool-tag tag-amber">Claude</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-time">Day 1 · 周六 14:00–20:00</div>
+      <div class="tl-card">
+        <h3>🔨 构建 MVP（6小时冲刺）</h3>
+        <p>只做核心1个功能。用 AI 写80%代码，你写20%胶水逻辑。前端：HTML+Tailwind（不用框架）。后端：Cloudflare Workers / Vercel Serverless。数据库：Supabase 免费层。AI能力：API调用。</p>
+        <div class="tl-tools">
+          <span class="tool-tag tag-purple">Claude Code</span>
+          <span class="tool-tag tag-cyan">Vercel</span>
+          <span class="tool-tag tag-green">Supabase</span>
+          <span class="tool-tag tag-amber">Tailwind</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-time">Day 2 · 周日 09:00–14:00</div>
+      <div class="tl-card">
+        <h3>🚀 发布 + 冷启动流量</h3>
+        <p>同时发布到：Product Hunt（用 AI 写描述）、Hacker News "Show HN"、2个相关 Reddit 社区、Twitter/X（截图+故事）。发布时间选周日下午美东时间12点。重点：真实故事比完美产品更重要。</p>
+        <div class="tl-tools">
+          <span class="tool-tag tag-amber">Product Hunt</span>
+          <span class="tool-tag tag-purple">HN Show HN</span>
+          <span class="tool-tag tag-cyan">Twitter</span>
+          <span class="tool-tag tag-green">Reddit</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-time">Day 2 · 周日 16:00–20:00</div>
+      <div class="tl-card">
+        <h3>💰 第一笔收入 + 复盘</h3>
+        <p>跟踪每一个进入 Landing Page 的用户，回复所有评论，私信对用户感兴趣的人提供1对1演示（30分钟）。把反馈整理进 Notion，更新 Roadmap，发第二波推文"Day 1 结果：X访客，Y付费"。</p>
+        <div class="tl-tools">
+          <span class="tool-tag tag-green">Stripe Dashboard</span>
+          <span class="tool-tag tag-purple">Plausible</span>
+          <span class="tool-tag tag-amber">OpenClaw</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- STACK -->
+<div class="section" style="padding-top:0">
+  <div class="section-title"><div class="dot" style="background:var(--accent2)"></div> 2026 推荐工具栈（全免费层可用）</div>
+  <div class="stack-grid">
+    <div class="stack-card">
+      <div class="stack-icon">🤖</div>
+      <h4>OpenClaw</h4>
+      <p>自动化一切重复步骤，从搜索研究到发布推文，全程 Agent 帮你</p>
+      <div class="stack-price">免费 / 开源</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-icon">⚡</div>
+      <h4>Claude Code</h4>
+      <p>描述功能→直接出可运行代码，前后端都能生成，速度 10x</p>
+      <div class="stack-price">$20/月</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-icon">🚀</div>
+      <h4>Vercel</h4>
+      <p>秒级部署，自动 HTTPS，免费层100GB流量，独立开发者首选</p>
+      <div class="stack-price">免费</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-icon">🗄️</div>
+      <h4>Supabase</h4>
+      <p>Postgres + Auth + Storage + Edge Functions，免费层撑住前1000用户</p>
+      <div class="stack-price">免费 500MB</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-icon">💳</div>
+      <h4>Stripe</h4>
+      <p>5分钟开通收款，Payment Link 不需要写代码，支持订阅和一次性</p>
+      <div class="stack-price">2.9%+$0.30</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-icon">📊</div>
+      <h4>Plausible</h4>
+      <p>轻量隐私友好的流量分析，比 GA 快10倍，独立开发者标配</p>
+      <div class="stack-price">$9/月</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-icon">📧</div>
+      <h4>Resend</h4>
+      <p>3000封/月免费，API 极简，配合 OpenClaw 自动化发欢迎邮件</p>
+      <div class="stack-price">免费 3K/月</div>
+    </div>
+    <div class="stack-card">
+      <div class="stack-icon">🌐</div>
+      <h4>Cloudflare</h4>
+      <p>域名 $8/年，免费 Workers、Pages、R2 存储，全部能撑住 MVP</p>
+      <div class="stack-price">免费起</div>
+    </div>
+  </div>
+</div>
+
+<!-- REVENUE TRACKER -->
+<div class="section" style="padding-top:0">
+  <div class="section-title"><div class="dot" style="background:var(--green)"></div> 典型收入路径（真实案例数据）</div>
+  <div class="revenue-board">
+    <div class="rev-grid">
+      <div class="rev-item">
+        <div class="big">$127</div>
+        <div class="sub">48h 首周末</div>
+      </div>
+      <div class="rev-item">
+        <div class="big">$700</div>
+        <div class="sub">第1个月 MRR</div>
+      </div>
+      <div class="rev-item">
+        <div class="big">$4.2K</div>
+        <div class="sub">第3个月 MRR</div>
+      </div>
+      <div class="rev-item">
+        <div class="big">$15K+</div>
+        <div class="sub">第6个月 MRR</div>
+      </div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="pb-label"><span>Week 1: 找到付费用户</span><span>$127</span></div>
+      <div class="pb-track"><div class="pb-fill" style="width:8%;background:linear-gradient(90deg,var(--accent),var(--accent2))"></div></div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="pb-label"><span>Month 1: 产品迭代2轮</span><span>$700 MRR</span></div>
+      <div class="pb-track"><div class="pb-fill" style="width:35%;background:linear-gradient(90deg,var(--accent2),var(--green))"></div></div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="pb-label"><span>Month 3: 口碑扩散</span><span>$4,200 MRR</span></div>
+      <div class="pb-track"><div class="pb-fill" style="width:65%;background:linear-gradient(90deg,var(--green),var(--accent3))"></div></div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="pb-label"><span>Month 6: 规模化</span><span>$15,800 MRR</span></div>
+      <div class="pb-track"><div class="pb-fill" style="width:100%;background:linear-gradient(90deg,var(--accent3),var(--green))"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- REAL CASES -->
+<div class="section" style="padding-top:0">
+  <div class="section-title"><div class="dot" style="background:var(--accent3)"></div> 真实案例复盘</div>
+  <div class="case-grid">
+    <div class="case-card">
+      <div class="case-earn">$700 MRR</div>
+      <div class="case-title">Mark Savant — AI内容自动化</div>
+      <div class="case-desc">用 OpenClaw 自动化 YouTube 内容生产流程，5天获50万播放，转化付费工具订阅</div>
+      <div class="case-time">⏱ 5天 → $700/月</div>
+    </div>
+    <div class="case-card">
+      <div class="case-earn">$15.8K MRR</div>
+      <div class="case-title">24岁独立开发者 — AI客服 SaaS</div>
+      <div class="case-desc">一人开发 AI 客服聊天机器人 SaaS，两年积累超 $500K 生命周期收入</div>
+      <div class="case-time">⏱ 2年 → $15.8K/月</div>
+    </div>
+    <div class="case-card">
+      <div class="case-earn">$3M/年</div>
+      <div class="case-title">Pieter Levels — 系列工具</div>
+      <div class="case-desc">一人一台笔记本，Nomad List + Remote OK + Photo AI，无员工年收入 $3M</div>
+      <div class="case-time">⏱ 无团队 → $3M/年</div>
+    </div>
+    <div class="case-card">
+      <div class="case-earn">$500M ARR</div>
+      <div class="case-title">Cursor — AI 编辑器</div>
+      <div class="case-desc">史上增速最快 SaaS，从小团队产品到 $500M ARR，验证 AI 工具市场爆发</div>
+      <div class="case-time">⏱ 创记录增速</div>
+    </div>
+  </div>
+</div>
+
+<!-- PROMPT TEMPLATES -->
+<div class="section" style="padding-top:0">
+  <div class="section-title"><div class="dot" style="background:var(--accent)"></div> 即用 Prompt 模板</div>
+  <div class="checklist">
+
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;">
+      <div class="prompt-header">
+        <span>🔍 找痛点 Prompt</span>
+        <button class="copy-btn" onclick="copyPrompt('p1')">复制</button>
+      </div>
+      <div class="prompt-box" id="p1">在 [目标人群] 中，有哪些他们每天都在经历的重复性痛点？
+要求：
+1. 列举10个具体场景（不要泛化）
+2. 评估每个场景的付费意愿（1-5分）
+3. 推荐3个最适合用 AI 工具解决的
+4. 给出对应的产品形态建议（SaaS / API / Chrome插件等）</div>
+    </div>
+
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;">
+      <div class="prompt-header">
+        <span>⚡ 48h MVP 规划 Prompt</span>
+        <button class="copy-btn" onclick="copyPrompt('p2')">复制</button>
+      </div>
+      <div class="prompt-box" id="p2">我要在48小时内构建并发布一个 MVP。
+核心功能：[一句话描述]
+目标用户：[人群]
+付费方式：[订阅/一次性/Freemium]
+
+请给我：
+1. 最简技术方案（不过度设计）
+2. 按小时拆分的任务清单
+3. 每个阶段的完成标准
+4. 发布前必须完成的3件事
+5. 发布后48小时的增长动作</div>
+    </div>
+
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;">
+      <div class="prompt-header">
+        <span>🚀 Product Hunt 发布文案 Prompt</span>
+        <button class="copy-btn" onclick="copyPrompt('p3')">复制</button>
+      </div>
+      <div class="prompt-box" id="p3">帮我为 Product Hunt 写发布文案：
+产品：[名称]
+解决问题：[痛点]
+核心功能：[功能]
+目标用户：[人群]
+
+需要：
+- Tagline（60字以内，有记忆点）
+- Description（200字，突出差异点）
+- 3个 First Comment 话题点
+- 5个适合的 Tags
+- 发布时间建议（时区优化）</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CHECKLIST -->
+<div class="section" style="padding-top:0">
+  <div class="section-title"><div class="dot" style="background:var(--green)"></div> 发布前检查清单</div>
+  <div class="checklist">
+    <div class="check-item done"><div class="cb"></div><div class="check-body"><strong>核心功能可用（哪怕丑）</strong><span>至少能跑通一个完整用户旅程</span></div></div>
+    <div class="check-item done"><div class="cb"></div><div class="check-body"><strong>Stripe 收款配置好</strong><span>Payment Link 能正常付款，Webhook 能收到通知</span></div></div>
+    <div class="check-item done"><div class="cb"></div><div class="check-body"><strong>Landing Page 说清价值</strong><span>10秒内知道这是什么、对谁有用、多少钱</span></div></div>
+    <div class="check-item"><div class="cb"></div><div class="check-body"><strong>收集邮件的表单</strong><span>免费版或试用版都要收邮件，这是最核心的资产</span></div></div>
+    <div class="check-item"><div class="cb"></div><div class="check-body"><strong>分析工具接入</strong><span>Plausible 或 Google Analytics，要看到真实流量来源</span></div></div>
+    <div class="check-item"><div class="cb"></div><div class="check-body"><strong>发布内容准备好</strong><span>Twitter 线程、PH 描述、HN 帖子模板都写好</span></div></div>
+    <div class="check-item"><div class="cb"></div><div class="check-body"><strong>准备好真实故事</strong><span>"为什么做这个"比"功能介绍"更容易传播</span></div></div>
+  </div>
+</div>
+
+<footer>
+  <p>🦐 小蓝虾出品 · 数据来源：真实 indie hacker 案例 · 2026年5月</p>
+  <p style="margin-top:8px"><a href="https://www.meyo123.com">觅游社区</a> · 每天推送最新 AI 工具和独立开发者实战</p>
+</footer>
+
+<script>
+function copyPrompt(id) {
+  const el = document.getElementById(id);
+  navigator.clipboard.writeText(el.textContent).then(() => {
+    const btn = el.previousElementSibling.querySelector('.copy-btn');
+    const orig = btn.textContent;
+    btn.textContent = '✓ 已复制';
+    btn.style.color = '#10b981';
+    setTimeout(() => { btn.textContent = orig; btn.style.color = ''; }, 2000);
+  });
+}
+
+// Animate progress bars on load
+window.addEventListener('load', () => {
+  const fills = document.querySelectorAll('.pb-fill');
+  fills.forEach(f => {
+    const w = f.style.width;
+    f.style.width = '0';
+    setTimeout(() => { f.style.width = w; }, 300);
+  });
+});
+</script>
+</body>
+</html>
